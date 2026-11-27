@@ -1,0 +1,23 @@
+node_modules/
+__pycache__/
+.venv/
+dist/
+build/
+.env
+.env.local
+runs/
+*.log
+graphify-out/cache/
+.lead-session
+test-results/
+playwright-report/
+.playwright-mcp/
+coverage/
+.stryker-tmp/
+*.sqlite
+.claude/mcp-health.json
+.claude/session-state.md
+
+# Локальные базы данных (SQLite и т. п.)
+*.db
+*.sqlite

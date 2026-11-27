@@ -1,0 +1,148 @@
+{
+  "kitPath": "__KIT_PATH__",
+  "mainBranch": "main",
+  "testCommand": "npm test",
+  "maxParallel": 3,
+  "defaultTimeoutMin": 12,
+  "pushBranches": false,
+  "_ladder_note": "Лестница: провал → следующая ступень (run-batch -AutoEscalate). Только бесплатные с постоянным лимитом. Claude (claude-haiku/sonnet) — вручную по решению тимлида.",
+  "_review_note": "Бесплатное ревью диффа моделью другого производителя после прохождения тестов. blocking=true: ПРАВКИ → задача уходит на исправление/повышение.",
+  "review": {
+    "enabled": true,
+    "blocking": false,
+    "models": ["zai/glm-4.7-flash", "cf/@cf/openai/gpt-oss-120b", "groq/openai/gpt-oss-120b", "gemini/gemini-3-flash-preview", "cf/@cf/meta/llama-4-scout-17b-16e-instruct"]
+  },
+  "_tiers_note": "Роль из agents.json имеет tier; машина берёт из списка наименее загруженный движок, пропуская тех, кто в карантине.",
+  "tiers": {
+    "lite": ["free", "codex"],
+    "code": ["codex", "free"],
+    "reason": ["codex-hard", "codex"],
+    "long": ["free-long", "free"],
+    "vision": ["free-vision"],
+    "integrate": ["codex-hard"],
+    "integrate-critical": ["claude-sonnet"],
+    "critic": ["free-big"],
+    "review": ["free-glm"]
+  },
+  "_firefighter_note": "Пожарные: застой (нет изменений файлов N минут), зацикливание, ошибки провайдера → карантин движка на quarantineMin, задача уходит на замену.",
+  "firefighter": {
+    "stallMin": 5,
+    "quarantineMin": 15,
+    "providerErrorPattern": "\b429\b|rate.?limit|exhausted|quota|overloaded|\b50[0-9]\b|ECONNRESET|ETIMEDOUT|banned|unavailable",
+    "_limitNote": "Лимит исчерпан (cooling down, quota, per day) — карантин на limitQuarantineMin, а не на 15 минут. Признаки — LimitPattern в scripts/common.ps1",
+    "limitQuarantineMin": 120
+  },
+  "_claudeFallback_note": "Если ВСЕ бесплатные движки уровня/лестницы в карантине (кончились лимиты) — работу берёт Claude; после карантина (quarantineMin) бесплатные возвращаются сами.",
+  "claudeFallback": {
+    "enabled": true,
+    "lite": "claude-haiku",
+    "default": "claude-sonnet",
+    "reviewModel": "haiku"
+  },
+  "quality": {
+    "_note": "Критик качества для задач отделов design/frontend/backend: авто-проверки (ИИ-шаблоны, контраст, CORS, SQL…) + бесплатная модель по рубрике quality/<отдел>.md. Ниже passScore или 2+ авто-находки → quality_failed и повтор с замечаниями.",
+    "enabled": true,
+    "blocking": false,
+    "passScore": 7,
+    "models": ["groq/openai/gpt-oss-120b", "zai/glm-4.7-flash", "gemini/gemini-3-flash-preview", "cf/@cf/openai/gpt-oss-120b", "cf/@cf/meta/llama-4-scout-17b-16e-instruct"]
+  },
+  "mutation": {
+    "_note": "Stryker: меняет код и проверяет, что тесты это замечают. Включить, когда в проекте есть @stryker-mutator/core + раннер (vitest/jest). Медленно — только для critical.",
+    "enabled": false,
+    "onlyCritical": true,
+    "command": "npx stryker run --incremental --mutate \"{files}\""
+  },
+  "approve": {
+    "_note": "Задачи critical: yes ДЕЛАЕТ Claude (criticalEngine) и УТВЕРЖДАЕТ Claude (model). Codex — только ступень лестницы для обычных задач по чёткому ТЗ тимлида",
+    "model": "sonnet"
+  },
+  "criticalEngine": "claude-sonnet",
+  "_acceptance_note": "Приёмочные тесты тимлида: tests/acceptance/<Id>.accept.<ext> — не попадают в обычный прогон (*.test.*). Своя задача — в run-task, все слитые — в merge-task. vitest: 'npx vitest run -c vitest.accept.config.ts {files}', pytest: 'pytest {files}'",
+  "acceptance": { "dir": "tests/acceptance", "command": "node --test --test-timeout=60000 {files}" },
+  "_protected_note": "Эти файлы пишет только тимлид (Claude): приёмочные тесты, контракт, сгенерированные типы, каркас. Исполнитель их тронет → scope_violation",
+  "protectedPaths": ["tests/acceptance/**", "docs/openapi.yaml", "src/shared/api-types.ts", "package.json", "package-lock.json", "eslint.config.*", ".eslintrc*", ".prettierrc*", "biome.json*", "tsconfig*.json", "vitest.config.*", "jest.config.*", "playwright.config.*", "stryker.config.*", ".github/**", ".claude/**", "CLAUDE.md", "AGENTS.md"],
+  "_speed_note": "Быстрый режим (репетиция 4): тесты и приёмка прошли → задача сливается; ревью и критик — только подсказки тимлиду (blocking=false). Codex — первым, лестница без слабых ступеней.",
+  "ladder": ["codex", "free", "codex-hard", "free-strong", "free-glm", "free-coder", "free-sealion", "free-or", "free-reason", "free-big"],
+  "_ladderNote": "Хакатон 27.11: подписка Codex кончается через пару дней — Codex сразу после двух лёгких бесплатных ступеней. После окончания подписки вернуть: free-lite, free, free-glm, free-coder, free-sealion, free-or, free-strong, free-reason, free-big и убрать codex/codex-hard",
+  "engines": {
+    "free-lite": {
+      "type": "claude-omniroute",
+      "model": "gemini/gemini-3.1-flash-lite",
+      "fallbackModel": "groq/openai/gpt-oss-120b"
+    },
+    "free": {
+      "type": "claude-omniroute",
+      "model": "gemini/gemini-3.1-flash-lite",
+      "fallbackModel": "gemini/gemini-3-flash-preview"
+    },
+    "free-strong": {
+      "type": "claude-omniroute",
+      "model": "auto/best-coding",
+      "fallbackModel": "groq/openai/gpt-oss-120b"
+    },
+    "free-glm": {
+      "type": "claude-omniroute",
+      "model": "zai/glm-4.7-flash",
+      "fallbackModel": "cf/@cf/zai-org/glm-4.7-flash"
+    },
+    "free-coder": {
+      "type": "claude-omniroute",
+      "model": "cf/@cf/openai/gpt-oss-120b",
+      "fallbackModel": "cf/@cf/zai-org/glm-4.7-flash"
+    },
+    "free-sealion": {
+      "type": "claude-omniroute",
+      "_note": "SEA-LION (AI Singapore), бесплатный пробный ключ: 10 запросов/мин, дневного лимита нет. Модели умеют инструменты; слабее Gemini — простые задачи",
+      "model": "sealion/aisingapore/Qwen-SEA-LION-v4-32B-IT",
+      "fallbackModel": "sealion/aisingapore/Qwen-SEA-LION-v4.5-27B-IT"
+    },
+    "free-or": {
+      "type": "claude-omniroute",
+      "_note": "OpenRouter :free с поддержкой инструментов (проверено 26.11.2026). Лимит OpenRouter ~50 запросов/день на все :free — только в лестнице",
+      "model": "openrouter/nvidia/nemotron-3.5-lightning:free",
+      "fallbackModel": "openrouter/baidu/ernie-5.5-flash-preview:free"
+    },
+    "free-long": {
+      "type": "claude-omniroute",
+      "_note": "много файлов/большой контекст: Gemini (до 1M токенов)",
+      "model": "gemini/gemini-3-flash-preview",
+      "fallbackModel": "cohere/command-a-03-2025"
+    },
+    "free-reason": {
+      "type": "claude-omniroute",
+      "_note": "алгоритмы, сложная логика; Cohere — 1000 запросов в МЕСЯЦ, беречь",
+      "model": "cohere/command-a-reasoning-08-2025",
+      "fallbackModel": "cf/@cf/openai/gpt-oss-120b"
+    },
+    "free-vision": {
+      "type": "claude-omniroute",
+      "_note": "вёрстка по скриншоту/макету",
+      "model": "cohere/command-a-vision-07-2025",
+      "fallbackModel": "cf/@cf/meta/llama-4-scout-17b-16e-instruct"
+    },
+    "free-big": {
+      "type": "claude-omniroute",
+      "model": "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free",
+      "fallbackModel": "cohere/command-a-03-2025"
+    },
+    "codex": { "type": "codex", "_note": "Повседневный код, 500k контекста. Сейчас GPT-6.1-Sol: GPT-6.2 не принимает Codex CLI 0.165 — после обновления CLI поставить gpt-6.2-sol", "model": "gpt-6.1-sol", "effort": "medium" },
+    "codex-hard": { "type": "codex", "_note": "Astra: самое сложное (баг через несколько модулей, интеграция). Лимит тратит ~3x быстрее Sol — только после codex. Сейчас GPT-6-Astra, после обновления CLI — gpt-6.2-astra", "model": "gpt-6-astra", "effort": "high" },
+    "codex-vision": { "type": "codex", "_note": "GPT-6.1-Terra: картинки/скриншоты → вёрстка, самый большой лимит", "model": "gpt-6.1-terra", "effort": "medium" },
+    "codex-lite": { "type": "codex", "_note": "GPT-6-Luna: много мелких задач с чёткой проверкой (тесты, моки, данные)", "model": "gpt-6-luna", "effort": "high" },
+    "claude-haiku": {
+      "type": "claude-sub",
+      "_note": "ТРАТИТ ЛИМИТЫ подписки. Только по решению тимлида после провала всей бесплатной лестницы.",
+      "model": "haiku"
+    },
+    "claude-sonnet": {
+      "type": "claude-sub",
+      "_note": "ТРАТИТ ЛИМИТЫ подписки. Сложная задача, которую не осилили haiku и бесплатные.",
+      "model": "sonnet"
+    },
+    "copilot": {
+      "type": "command",
+      "_note": "после установки: npm install -g @github/copilot; бесплатный план Copilot Free",
+      "command": "copilot -p \"Выполни задачу строго по файлу {promptFile}. В конце выведи СВОДКУ.\" --allow-all-tools"
+    }
+  }
+}

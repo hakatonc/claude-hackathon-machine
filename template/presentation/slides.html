@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>⟨Название проекта⟩</title>
+<!-- Презентация одним файлом: открыть в браузере, ← → или пробел — листать, F — полный экран.
+     Каждый <section> — слайд. Тимлид заполняет ⟨…⟩ по docs/MVP.md; цвета — из src/styles/tokens.css. -->
+<style>
+  :root { --bg:#0f1115; --fg:#f2f4f8; --muted:#9aa3b2; --accent:#5b8cff; }
+  * { box-sizing:border-box; margin:0; }
+  html,body { height:100%; background:var(--bg); color:var(--fg); font:400 2.2vw/1.35 system-ui,"Segoe UI",sans-serif; }
+  section { display:none; height:100vh; padding:8vh 9vw; flex-direction:column; justify-content:center; gap:3vh; }
+  section.on { display:flex; }
+  h1 { font-size:5vw; line-height:1.1; } h2 { font-size:3.4vw; color:var(--accent); }
+  p, li { max-width:70ch; } ul { padding-left:1.2em; display:grid; gap:1.2vh; }
+  .muted { color:var(--muted); } .big { font-size:3.2vw; font-weight:600; word-break:break-all; }
+  img { max-height:60vh; max-width:100%; border-radius:12px; align-self:flex-start; }
+  #n { position:fixed; right:2vw; bottom:2vh; color:var(--muted); font-size:1.2vw; }
+</style>
+</head>
+<body>
+<section><h1>⟨Название проекта⟩</h1><p class="muted">⟨Одна фраза: что делает и для кого⟩</p></section>
+<section><h2>Проблема</h2><p>⟨Боль: кто страдает, сколько, почему сейчас плохо⟩</p></section>
+<section><h2>Решение</h2><p>⟨Что делаем — одной-двумя фразами⟩</p><img src="../docs/screenshots/01.png" alt=""></section>
+<section><h2>Живое демо</h2><p class="big">⟨https://адрес-демо⟩</p><p class="muted">⟨3 шага сценария демо⟩</p></section>
+<section><h2>Как устроено</h2><ul><li>⟨Фронт⟩</li><li>⟨Бэкенд / API⟩</li><li>⟨Данные / ИИ / интеграции⟩</li></ul></section>
+<section><h2>Почему это сработает</h2><ul><li>⟨по критерию жюри 1⟩</li><li>⟨по критерию жюри 2⟩</li><li>⟨по критерию жюри 3⟩</li></ul></section>
+<section><h2>Что дальше</h2><ul><li>⟨шаг 1⟩</li><li>⟨шаг 2⟩</li></ul><p class="muted">Спасибо! ⟨ссылка на GitHub⟩</p></section>
+<div id="n"></div>
+<script>
+  const s = [...document.querySelectorAll('section')]; let i = 0;
+  const show = k => { i = Math.max(0, Math.min(s.length - 1, k)); s.forEach((e, j) => e.classList.toggle('on', j === i)); document.getElementById('n').textContent = (i + 1) + ' / ' + s.length; };
+  addEventListener('keydown', e => {
+    if (['ArrowRight', 'PageDown', ' '].includes(e.key)) show(i + 1);
+    if (['ArrowLeft', 'PageUp'].includes(e.key)) show(i - 1);
+    if (e.key === 'f' || e.key === 'F') document.documentElement.requestFullscreen?.();
+  });
+  addEventListener('click', e => show(e.clientX > innerWidth / 3 ? i + 1 : i - 1));
+  show(0);
+</script>
+</body>
+</html>

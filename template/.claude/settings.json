@@ -1,0 +1,19 @@
+{
+  "hooks": {
+    "SessionStart": [
+      { "hooks": [ { "type": "command", "command": "node .claude/hooks/kit-hooks.js start", "timeout": 10 } ] }
+    ],
+    "PreCompact": [
+      { "hooks": [ { "type": "command", "command": "node .claude/hooks/kit-hooks.js snap", "timeout": 10 } ] }
+    ],
+    "Stop": [
+      { "hooks": [ { "type": "command", "command": "node .claude/hooks/kit-hooks.js snap", "timeout": 10 } ] }
+    ],
+    "PreToolUse": [
+      { "matcher": "^mcp__", "hooks": [ { "type": "command", "command": "node .claude/hooks/kit-hooks.js mcp-pre", "timeout": 5 } ] }
+    ],
+    "PostToolUseFailure": [
+      { "matcher": "^mcp__", "hooks": [ { "type": "command", "command": "node .claude/hooks/kit-hooks.js mcp-fail", "timeout": 5 } ] }
+    ]
+  }
+}
